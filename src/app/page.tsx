@@ -118,7 +118,6 @@ const Page = async () => {
 
       <Projects
         src="/hetrolinks.com.png"
-        href="https://hetrolinks.com"
         title="Hetrolinks (SAAS Product)"
         demo="https://www.youtube.com/@Hetrolinks/videos"
       >
@@ -301,7 +300,7 @@ const Projects = ({
   demo,
 }: {
   src: string
-  href: string
+  href?: string
   title: string
   children: React.ReactNode
   demo?: string
@@ -315,9 +314,13 @@ const Projects = ({
             <div className="h-3.5 w-3.5 rounded-full bg-yellow-400" />
             <div className="h-3.5 w-3.5 rounded-full bg-green-400" />
           </div>
-          <Link href={href} target="_blank">
+          {href ? (
+            <Link href={href} target="_blank">
+              <Image src={src} alt={title} height={440} width={586} />
+            </Link>
+          ) : (
             <Image src={src} alt={title} height={440} width={586} />
-          </Link>
+          )}
         </div>
 
         <div className="flex flex-col justify-center font-medium">
@@ -326,13 +329,15 @@ const Projects = ({
           <div className="pt-8 text-xl text-foreground/50">{children}</div>
 
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link
-              href={href}
-              target="_blank"
-              className="w-max rounded-xl border border-amber-600 px-4 py-2 text-amber-600 dark:border-amber-500 dark:text-amber-500"
-            >
-              Visit Website
-            </Link>
+            {href && (
+              <Link
+                href={href}
+                target="_blank"
+                className="w-max rounded-xl border border-amber-600 px-4 py-2 text-amber-600 dark:border-amber-500 dark:text-amber-500"
+              >
+                Visit Website
+              </Link>
+            )}
 
             {demo && (
               <Link
