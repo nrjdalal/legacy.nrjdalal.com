@@ -1,108 +1,33 @@
+import { readdir } from 'node:fs/promises'
+import path from 'node:path'
 import { Navbar } from '@/components/navbar'
 import TimeAgo from '@/components/timeAgo'
 import Image from 'next/image'
 import Link from 'next/link'
-import pMap from 'p-map'
 
 const getBlogs = async () => {
-  const githubBlogs = {
-    username: 'nrjdalal',
-    repository: 'v0.nrjdalal.com',
-    path: 'src/app/(mdx)/blog',
-  }
+  const entries = await readdir(
+    path.join(process.cwd(), 'src/app/(mdx)/blog'),
+    {
+      withFileTypes: true,
+    },
+  )
 
-  const blogJson = async ({
-    username,
-    repository,
-    path,
-  }: {
-    username: string
-    repository: string
-    path: string
-  }) => {
-    const res = await (
-      await fetch(
-        `https://github.com/${username}/${repository}/tree-commit-info/main/${path}`,
-        {
-          headers: {
-            accept: 'application/json',
-          },
-        },
-      )
-    ).json()
+  const blogs = await Promise.all(
+    entries
+      .filter((entry) => entry.isDirectory())
+      .map(async ({ name: slug }) => {
+        const { metadata } = await import(`./(mdx)/blog/${slug}/page.mdx`)
+        return { slug, ...metadata, blog: metadata.blog !== false }
+      }),
+  )
 
-    return Object.values(res).map((item: any, index: number) => ({
-      slug: Object.keys(res)[index],
-      ...item,
-    }))
-  }
-
-  const rawText = ({
-    username,
-    repository,
-    path,
-    slug,
-  }: {
-    username: string
-    repository: string
-    path: string
-    slug: string
-  }) =>
-    `https://raw.githubusercontent.com/${username}/${repository}/main/${path}/${slug}/page.mdx`
-
-  const blogsData = await blogJson(githubBlogs)
-
-  const blogsSlugs = blogsData.map((blog: any) => blog.slug)
-
-  const blogsMeta = await pMap(blogsSlugs, async (slug: string) => {
-    const res = await fetch(rawText({ ...githubBlogs, slug }))
-
-    const text = (await res.text())
-      ?.replaceAll('\n', ' ')
-      .split(', }  #')[0]
-      .split('metadata = {   ')[1]
-      ?.replaceAll('     ', ' ')
-      .split(',   ')
-
-    const KeyFinder = (key: string) =>
-      text?.find((item: any) => item.startsWith(key))
-
-    return {
-      slug,
-      title: KeyFinder('title')?.split('title: ')[1].slice(1, -1),
-      description: KeyFinder('description')
-        ?.split('description: ')[1]
-        .slice(1, -1),
-      tags: KeyFinder('tags')?.split('tags: ')[1].slice(1, -1),
-      publish: new RegExp('true').test(
-        KeyFinder('publish')?.split('publish: ')[1] || 'true',
-      ),
-      blog: new RegExp('true').test(
-        KeyFinder('blog')?.split('blog: ')[1] || 'true',
-      ),
-    } as any
-  })
-
-  console.log(blogsMeta)
-
-  const data = blogsData.map((blog: any) => {
-    const matchMeta = blogsMeta.find((item: any) => item.slug === blog.slug)
-
-    return { ...blog, ...matchMeta }
-  })
-
-  return data
-    .filter((blog: any) => blog.publish)
-    .map((blog: any) => {
-      const { title, description, tags } = blogsMeta.find(
-        (item: any) => item.slug === blog.slug,
-      )
-
-      return { ...blog, title, description, tags }
-    })
-    .sort((a: any, b: any) => {
-      return new Date(b.date).getTime() - new Date(a.date).getTime()
-    })
+  return blogs
+    .filter((blog: any) => blog.publish !== false)
+    .sort(
+      (a: any, b: any) =>
+        new Date(b.date).getTime() - new Date(a.date).getTime(),
+    )
 }
 
 const Page = async () => {
