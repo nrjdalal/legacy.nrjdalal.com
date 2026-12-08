@@ -6,6 +6,18 @@ import { visit } from 'unist-util-visit'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
+  redirects: async () => [
+    {
+      source: '/nrjdalal.md',
+      destination: 'https://zerostarter.dev/resume',
+      permanent: true,
+    },
+    {
+      source: '/nrjdalal.pdf',
+      destination: 'https://zerostarter.dev/neeraj-dalal-resume.pdf',
+      permanent: true,
+    },
+  ],
 }
 
 const withMDX = createMDX({
