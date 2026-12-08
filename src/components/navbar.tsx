@@ -35,7 +35,7 @@ export const Navbar = () => {
             />
           </svg>
         </Link>
-        <Link href={'https://x.com/nrjdalal_com'} target="_blank">
+        <Link href={'https://x.com/nrjdalal'} target="_blank">
           <svg
             className="h-6 w-6"
             xmlns="http://www.w3.org/2000/svg"
